@@ -47,6 +47,11 @@ class GrainBuilder(gegede.builder.Builder):
         XSmallCounterFlangeRadius    = None,
         XSmallCounterFlangeThickness = None,
         
+        IBarWidth                    = None, 
+        IBarOuterHeight                = None,
+        IBarElementThickness         = None,
+        IBarEndcapDist               = None
+        
     )
 
     def configure( self, **kwds):
@@ -93,6 +98,8 @@ class GrainBuilder(gegede.builder.Builder):
                                                                                                 material = "LAr")     
         # subtract InnerVessel_shape and LAr_shape from an ElTubeShape to define the vacuum volume
         vacuum_lv          = self.constructVacuum(geom, InnerVessel_shape, LAr_shape)
+        # construct the I-bar reinforcement rings around the inner vessel
+        self.constructIBars(geom, vacuum_lv)
         # construct the large flanges along the Y axis(needs the inner vessel volume and vacuum volume)
         self.constructEndcapFlanges(geom, InnerVessel_lv, vacuum_lv, "YLargeFlange",
                                     radius       = self.YLargeFlangeRadius,
@@ -158,7 +165,7 @@ class GrainBuilder(gegede.builder.Builder):
         return tube, tube_shape
     
     def constructInnerVessel(self, geom):
-        """Inner steel vessel: elliptical shell + two off-centre end-cap rings, merged into one volume + other stuff"""
+        """Inner steel vessel: elliptical shell + two off-centre end-cap rings, merged into one volume."""
         vessel_shape = self.constructElTubeShellShape(geom, "GRAIN_inner_vessel",
                 self.LArThickness/2 + self.SteelThickness,
                 self.LArHeight/2    + self.SteelThickness,
@@ -226,6 +233,38 @@ class GrainBuilder(gegede.builder.Builder):
                 self.placeSubVolume(geom, vessel_lv, endcap_bore_lv, pos_x=fx, pos_y=fy, pos_z=side*(z_in + z_out)/2,          label=label)
                 self.placeSubVolume(geom, vacuum_lv, tube_lv,        pos_x=fx, pos_y=fy, pos_z=side*(z_out + height/2),         label=label)
                 self.placeSubVolume(geom, vacuum_lv, cf_lv,          pos_x=fx, pos_y=fy, pos_z=side*(z_out + height + cf_thickness/2), label=label)
+
+
+    def constructIBars(self,geom,vacuum_lv):
+        """I-bars rings around the inner vessel: constructed as a steel ElTubeShellShape hollowed by two vacuum pockets
+        placed in the vacuum at the configured z coordinates"""
+        
+        # get the thickness of the bar from the full outer height
+        bar_height = (self.IBarOuterHeight - self.LArHeight - 2*self.SteelThickness) / 2
+        
+        # construct the I-bar profiles: start with a full bar 
+        bar_shape =  self.constructElTubeShellShape(geom, "GRAIN_IBar",   self.LArThickness/2 + self.SteelThickness + bar_height, 
+                                                                    self.LArHeight/2 + self.SteelThickness + bar_height, 
+                                                                    self.IBarWidth / 2, bar_height, bar_height, Q("0mm"))
+        bar_lv = geom.structure.Volume("GRAIN_IBar_lv", material="Steel", shape=bar_shape)
+        
+        # hollow the ring on both sides of the bar with vacuum subvolumes (pockets)
+        pocket_height = bar_height - 2 * self.IBarElementThickness
+        pocket_width = (self.IBarWidth - self.IBarElementThickness) / 2
+        pocket_hx = self.LArThickness/2 + self.SteelThickness + self.IBarElementThickness + pocket_height
+        pocket_hy = self.LArHeight/2    + self.SteelThickness + self.IBarElementThickness + pocket_height
+        pocket_shape = self.constructElTubeShellShape(geom, "IBarPocket", pocket_hx, pocket_hy, pocket_width / 2, pocket_height, pocket_height, Q("0mm"))
+        pocket_lv = geom.structure.Volume("GRAIN_IBarPocket_lv", material="Vacuum_cryo", shape=pocket_shape)
+        # place the two vacuum sub-volumes at the side of bar_lv
+        pocket_dz = (pocket_width + self.IBarElementThickness) / 2
+        for side, tag in ((+1,"p"), (-1,"n")):
+            self.placeSubVolume(geom, bar_lv, pocket_lv, pos_z=side*pocket_dz, label=f"_{tag}")
+        
+         # one ring per side: IBarEndcapDist = [distance from the +Z endcap, distance from the -Z endcap]
+        dists = list(self.IBarEndcapDist) if isinstance(self.IBarEndcapDist, (list, tuple)) else [self.IBarEndcapDist]*2
+        for dist, (side, tag) in zip(dists, ((+1,"p"),(-1,"n"))):
+            z = side * (self.LArLength/2 + self.EndcapThickness - (dist + self.IBarWidth / 2))
+            self.placeSubVolume(geom, vacuum_lv, bar_lv, pos_z=z, label=f"_{tag}")
 
     
     def constructVacuum(self, geom, InnerVesselShape, LAr_shape):
