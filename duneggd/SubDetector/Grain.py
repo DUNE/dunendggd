@@ -16,7 +16,7 @@ class GrainBuilder(gegede.builder.Builder):
         SteelThickness               = None,
 
         EndcapThickness              = None,
-        InEndcapRingThickness        = None,
+        InEndcapRingOuterHeight      = None,
         InEndcapRingLength           = None,
 
         LArThickness                 = None,
@@ -47,7 +47,7 @@ class GrainBuilder(gegede.builder.Builder):
         XSmallCounterFlangeRadius    = None,
         XSmallCounterFlangeThickness = None,
         
-        IBarWidth                    = None, 
+        IBarLength                    = None, 
         IBarOuterHeight                = None,
         IBarElementThickness         = None,
         IBarEndcapDist               = None
@@ -57,11 +57,14 @@ class GrainBuilder(gegede.builder.Builder):
     def configure( self, **kwds):
         # super() returns a proxy for the parent class (gegede.builder.Builder)
         super().configure(**kwds) # sets self.<name> for everything in defaults/cfg
+        
+        # outer half-axes of the inner steel vessel (the surface the rings and bars sit on)
+        self.InVesselOuterHX = self.LArThickness/2 + self.SteelThickness
+        self.InVesselOuterHY = self.LArHeight/2    + self.SteelThickness
 
-        self.VacuumThicknessX       = self.ExtVesselThickness/2 - self.CarbonFiberThickness*2 - self.HoneycombThickness - (self.LArThickness/2 + self.SteelThickness)
-        self.VacuumThicknessY       = self.ExtVesselHeight/2 - self.CarbonFiberThickness*2 - self.HoneycombThickness - (self.LArHeight/2 + self.SteelThickness)
+        self.VacuumThicknessX       = self.ExtVesselThickness/2 - self.CarbonFiberThickness*2 - self.HoneycombThickness - self.InVesselOuterHX
+        self.VacuumThicknessY       = self.ExtVesselHeight/2 - self.CarbonFiberThickness*2 - self.HoneycombThickness - self.InVesselOuterHY
         self.VacuumThicknessZ       = self.ExtVesselLength/2 - self.CarbonFiberThickness*2 - self.HoneycombThickness - (self.LArLength/2 + self.EndcapThickness)
-    
 
     def construct(self, geom):
         print("constructing GRAIN")
@@ -164,19 +167,27 @@ class GrainBuilder(gegede.builder.Builder):
         tube       = geom.structure.Volume(name, material = material, shape = tube_shape)
         return tube, tube_shape
     
+    def constructVesselLayerShape(self, geom, name, base_HX, base_HY, offset, thickness, half_length):
+        """Elliptical shell around one of the vessels: starts `offset` from its outer surface (base_radius), `thickness` thick radially"""
+        r_out = offset + thickness
+        return self.constructElTubeShellShape(geom, name, base_HX + r_out, base_HY + r_out,
+                                              half_length, thickness, thickness, Q("0mm"))
+    
     def constructInnerVessel(self, geom):
         """Inner steel vessel: elliptical shell + two off-centre end-cap rings, merged into one volume."""
         vessel_shape = self.constructElTubeShellShape(geom, "GRAIN_inner_vessel",
-                self.LArThickness/2 + self.SteelThickness,
-                self.LArHeight/2    + self.SteelThickness,
+                self.InVesselOuterHX,
+                self.InVesselOuterHY,
                 self.LArLength/2    + self.EndcapThickness,
                 self.SteelThickness, self.SteelThickness, self.EndcapThickness)
 
-        endcap_ring_shape = self.constructElTubeShellShape(geom, "InEndcapRing",
-                self.LArThickness/2 + self.SteelThickness + self.InEndcapRingThickness,
-                self.LArHeight/2    + self.SteelThickness + self.InEndcapRingThickness,
-                self.InEndcapRingLength/2,
-                self.InEndcapRingThickness, self.InEndcapRingThickness, Q("0mm"))
+        # radial height of the ring from the full outer height (as in the drawing)
+        ring_height = self.InEndcapRingOuterHeight / 2 - self.InVesselOuterHY
+        endcap_ring_shape = self.constructVesselLayerShape(geom, "InEndcapRing",
+                self.InVesselOuterHX,
+                self.InVesselOuterHY,
+                Q("0mm"),
+                ring_height, self.InEndcapRingLength / 2)
 
         ring_dz = self.LArLength/2 + self.EndcapThickness - self.InEndcapRingLength/2
         # define the endcap ring shapes
@@ -240,21 +251,19 @@ class GrainBuilder(gegede.builder.Builder):
         placed in the vacuum at the configured z coordinates"""
         
         # get the thickness of the bar from the full outer height
-        bar_height = (self.IBarOuterHeight - self.LArHeight - 2*self.SteelThickness) / 2
+        bar_height = self.IBarOuterHeight / 2 - self.InVesselOuterHY # radial height of the I profile
         
         # construct the I-bar profiles: start with a full bar 
-        bar_shape =  self.constructElTubeShellShape(geom, "GRAIN_IBar",   self.LArThickness/2 + self.SteelThickness + bar_height, 
-                                                                    self.LArHeight/2 + self.SteelThickness + bar_height, 
-                                                                    self.IBarWidth / 2, bar_height, bar_height, Q("0mm"))
+        bar_shape =  self.constructVesselLayerShape(geom, "GRAIN_IBar",   self.InVesselOuterHX, self.InVesselOuterHY, 
+                                                                    Q("0mm"), bar_height, self.IBarLength / 2)
         bar_lv = geom.structure.Volume("GRAIN_IBar_lv", material="Steel", shape=bar_shape)
         
         # hollow the ring on both sides of the bar with vacuum subvolumes (pockets)
         pocket_height = bar_height - 2 * self.IBarElementThickness
-        pocket_width = (self.IBarWidth - self.IBarElementThickness) / 2
-        pocket_hx = self.LArThickness/2 + self.SteelThickness + self.IBarElementThickness + pocket_height
-        pocket_hy = self.LArHeight/2    + self.SteelThickness + self.IBarElementThickness + pocket_height
-        pocket_shape = self.constructElTubeShellShape(geom, "IBarPocket", pocket_hx, pocket_hy, pocket_width / 2, pocket_height, pocket_height, Q("0mm"))
+        pocket_width = (self.IBarLength - self.IBarElementThickness) / 2
+        pocket_shape = self.constructVesselLayerShape(geom, "IBarPocket", self.InVesselOuterHX, self.InVesselOuterHY, self.IBarElementThickness, pocket_height, pocket_width / 2)
         pocket_lv = geom.structure.Volume("GRAIN_IBarPocket_lv", material="Vacuum_cryo", shape=pocket_shape)
+        
         # place the two vacuum sub-volumes at the side of bar_lv
         pocket_dz = (pocket_width + self.IBarElementThickness) / 2
         for side, tag in ((+1,"p"), (-1,"n")):
@@ -263,7 +272,7 @@ class GrainBuilder(gegede.builder.Builder):
          # one ring per side: IBarEndcapDist = [distance from the +Z endcap, distance from the -Z endcap]
         dists = list(self.IBarEndcapDist) if isinstance(self.IBarEndcapDist, (list, tuple)) else [self.IBarEndcapDist]*2
         for dist, (side, tag) in zip(dists, ((+1,"p"),(-1,"n"))):
-            z = side * (self.LArLength/2 + self.EndcapThickness - (dist + self.IBarWidth / 2))
+            z = side * (self.LArLength/2 + self.EndcapThickness - (dist + self.IBarLength / 2))
             self.placeSubVolume(geom, vacuum_lv, bar_lv, pos_z=z, label=f"_{tag}")
 
     
