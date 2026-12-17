@@ -25,30 +25,30 @@ class GrainBuilder(gegede.builder.Builder):
 
         # inner vessel Large flanges along Y
         YLargeFlangeYcoords          = None,
-        YLargeFlangeRadius           = None,
+        YLargeFlangeInnerDiameter    = None,
+        YLargeFlangeOuterDiameter    = None,
         YLargeFlangeHeight           = None,
-        YLargeFlangeThickness        = None,
-        YLargeCounterFlangeRadius    = None,
-        YLargeCounterFlangeThickness = None,
+        YLargeFlangeCapDiameter  = None,
+        YLargeFlangeCapThickness = None,
         
         # inner vessel Small flanges along Y
         YSmallFlangeYcoords          = None,
-        YSmallFlangeRadius           = None,
+        YSmallFlangeInnerDiameter    = None,
+        YSmallFlangeOuterDiameter    = None,
         YSmallFlangeHeight           = None,
-        YSmallFlangeThickness        = None,
-        YSmallCounterFlangeRadius    = None,
-        YSmallCounterFlangeThickness = None,
+        YSmallFlangeCapDiameter  = None,
+        YSmallFlangeCapThickness = None,
 
         # inner vessel Small flanges along X
         XSmallFlangeXcoords          = None,
-        XSmallFlangeRadius           = None,
+        XSmallFlangeInnerDiameter    = None,
+        XSmallFlangeOuterDiameter    = None,
         XSmallFlangeHeight           = None,
-        XSmallFlangeThickness        = None,
-        XSmallCounterFlangeRadius    = None,
-        XSmallCounterFlangeThickness = None,
+        XSmallFlangeCapDiameter  = None,
+        XSmallFlangeCapThickness = None,
         
-        IBarLength                    = None, 
-        IBarOuterHeight                = None,
+        IBarLength                   = None, 
+        IBarOuterHeight              = None,
         IBarElementThickness         = None,
         IBarEndcapDist               = None
         
@@ -105,27 +105,27 @@ class GrainBuilder(gegede.builder.Builder):
         self.constructIBars(geom, vacuum_lv)
         # construct the large flanges along the Y axis(needs the inner vessel volume and vacuum volume)
         self.constructEndcapFlanges(geom, InnerVessel_lv, vacuum_lv, "YLargeFlange",
-                                    radius       = self.YLargeFlangeRadius,
+                                    in_d         = self.YLargeFlangeInnerDiameter,
+                                    out_d        = self.YLargeFlangeOuterDiameter,
                                     height       = self.YLargeFlangeHeight,
-                                    thickness    = self.YLargeFlangeThickness,
-                                    cf_radius    = self.YLargeCounterFlangeRadius,
-                                    cf_thickness = self.YLargeCounterFlangeThickness,
+                                    cf_d         = self.YLargeFlangeCapDiameter,
+                                    cf_thickness = self.YLargeFlangeCapThickness,
                                     y            = self.YLargeFlangeYcoords)
         # construct the small flanges along the Y axis
         self.constructEndcapFlanges(geom, InnerVessel_lv, vacuum_lv, "YSmallFlange",
-                                    radius       = self.YSmallFlangeRadius,
+                                    in_d         = self.YSmallFlangeInnerDiameter,
+                                    out_d        = self.YSmallFlangeOuterDiameter,
                                     height       = self.YSmallFlangeHeight,
-                                    thickness    = self.YSmallFlangeThickness,
-                                    cf_radius    = self.YSmallCounterFlangeRadius,
-                                    cf_thickness = self.YSmallCounterFlangeThickness,
+                                    cf_d         = self.YSmallFlangeCapDiameter,
+                                    cf_thickness = self.YSmallFlangeCapThickness,
                                     y            = self.YSmallFlangeYcoords)
         # construct the small flanges along the X axis
         self.constructEndcapFlanges(geom, InnerVessel_lv, vacuum_lv, "XSmallFlange",
-                                    radius       = self.XSmallFlangeRadius,
+                                    in_d         = self.XSmallFlangeInnerDiameter,
+                                    out_d        = self.XSmallFlangeOuterDiameter,
                                     height       = self.XSmallFlangeHeight,
-                                    thickness    = self.XSmallFlangeThickness,
-                                    cf_radius    = self.XSmallCounterFlangeRadius,
-                                    cf_thickness = self.XSmallCounterFlangeThickness,
+                                    cf_d         = self.XSmallFlangeCapDiameter,
+                                    cf_thickness = self.XSmallFlangeCapThickness,
                                     x            = self.XSmallFlangeXcoords)
 
         LAr_lv.params.append(("SensDet", 'LArHit'))
@@ -205,7 +205,7 @@ class GrainBuilder(gegede.builder.Builder):
         return inner_vessel_lv, u2
     
     def constructEndcapFlanges(self, geom, vessel_lv, vacuum_lv, name,
-                               radius, height, thickness, cf_radius, cf_thickness,
+                               in_d, out_d, height, cf_d, cf_thickness,
                                x=Q("0mm"), y=Q("0mm"), sides=(+1, -1)):
         """Group of identical flanges on the endcaps.
         x, y: a single value or a list each; a single value is used for every flange, two lists are paired element by element.
@@ -219,18 +219,20 @@ class GrainBuilder(gegede.builder.Builder):
         if len(xs) != len(ys):
             raise ValueError(f"{name}: x and y lists have different lengths ({len(xs)} vs {len(ys)})")
 
-        r_in  = radius - thickness
+        r_in = in_d / 2 # inner tube radius
+        r_out = out_d / 2 # outer tube radius
+        r_cf = cf_d / 2 # counterflange radius
         z_in  = self.LArLength/2                         # inner face of the endcap
         z_out = self.LArLength/2 + self.EndcapThickness  # outer face of the endcap
 
         endcap_bore_lv = geom.structure.Volume(f"GRAIN_{name}_endcap_bore_lv", material="LAr",
-                            shape=geom.shapes.Tubs(f"GRAIN_{name}_endcap_bore_shape", rmin=Q("0mm"), rmax=r_in, dz=self.EndcapThickness/2))
+                            shape=geom.shapes.Tubs(f"GRAIN_{name}_endcap_bore_shape", rmin=Q("0mm"), rmax= r_in, dz=self.EndcapThickness/2))
         tube_lv        = geom.structure.Volume(f"GRAIN_{name}_tube_lv", material="Steel",
-                            shape=geom.shapes.Tubs(f"GRAIN_{name}_tube_shape", rmin=Q("0mm"), rmax=radius, dz=height/2))
+                            shape=geom.shapes.Tubs(f"GRAIN_{name}_tube_shape", rmin=Q("0mm"), rmax=r_out, dz=height/2))
         tube_bore_lv   = geom.structure.Volume(f"GRAIN_{name}_tube_bore_lv", material="LAr",
                             shape=geom.shapes.Tubs(f"GRAIN_{name}_tube_bore_shape", rmin=Q("0mm"), rmax=r_in, dz=height/2))
         cf_lv          = geom.structure.Volume(f"GRAIN_{name}_counterflange_lv", material="Steel",
-                            shape=geom.shapes.Tubs(f"GRAIN_{name}_counterflange_shape", rmin=Q("0mm"), rmax=cf_radius, dz=cf_thickness/2))
+                            shape=geom.shapes.Tubs(f"GRAIN_{name}_counterflange_shape", rmin=Q("0mm"), rmax=r_cf, dz=cf_thickness/2))
 
         # NOTE: the argon in the flanges is NOT active
         # endcap_bore_lv.params.append(("SensDet", 'LArHit'))
