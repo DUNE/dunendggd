@@ -16,11 +16,11 @@ class LCMPlaneBuilder(gegede.builder.Builder):
 
     def configure(self,LCM_pitch,N_LCM,**kwargs):
 
-        # Read dimensions form config file
+        # Read dimensions from config file
         self.LCM_pitch              = LCM_pitch
         self.N_LCM                  = int(N_LCM)
 
-        # Material definitons
+        # Material definitions
         self.Material               = 'LAr'
 
         # Subbuilders

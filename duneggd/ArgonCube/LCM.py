@@ -16,7 +16,7 @@ class LCMBuilder(gegede.builder.Builder):
 
     def configure(self,Fiber_dimension,SiPM_LCM_dimension,SiPM_LCM_Mask,SiPM_LCM_PCB,N_Fiber_LCM,N_SiPM_LCM,**kwargs):
 
-        # Read dimensions form config file
+        # Read dimensions from config file
         self.Fiber_rmin             = Fiber_dimension['rmin']
         self.Fiber_rmax             = Fiber_dimension['rmax']
         self.Fiber_dz               = Fiber_dimension['dz']
@@ -44,7 +44,7 @@ class LCMBuilder(gegede.builder.Builder):
         self.N_Fiber_LCM            = int(N_Fiber_LCM)
         self.N_SiPM_LCM             = int(N_SiPM_LCM)
 
-        # Material definitons
+        # Material definitions
         self.TPB_Material           = 'TPB'
         self.Fiber_Material         = 'Y11'
         self.Fiber_Core_Material    = 'Y11C'

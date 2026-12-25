@@ -16,7 +16,7 @@ class BackplateBuilder(gegede.builder.Builder):
 
     def configure(self,Backplate_dimension,Backplate_Gap,Backplate_btm_off,**kwargs):
 
-        # Read dimensions form config file
+        # Read dimensions from config file
         self.Backplate_dx           = Backplate_dimension['dx']
         self.Backplate_dy           = Backplate_dimension['dy']
         self.Backplate_dz           = Backplate_dimension['dz']
@@ -26,7 +26,7 @@ class BackplateBuilder(gegede.builder.Builder):
 
         self.Backplate_btm_off      = Backplate_btm_off
 
-        # Material definitons
+        # Material definitions
         self.Gap_Material   = 'LAr'
 
         self.Material       = 'G10'

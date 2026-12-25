@@ -16,7 +16,7 @@ class ModuleBuilder(gegede.builder.Builder):
 
     def configure(self,**kwargs):
 
-        # Material definitons
+        # Material definitions
 
         self.Material   = 'Air'
 

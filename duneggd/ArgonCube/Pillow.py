@@ -16,7 +16,7 @@ class PillowBuilder(gegede.builder.Builder):
 
     def configure(self,Pillow_dimension,PillowSide_dimension,PillowBottom_dy,AngleBarTop_dimension,AngleBarSide_dimension,Angle_Length,Angle_dd,N_Angle,G10_dz,**kwargs):
 
-        # Read dimensions form config file
+        # Read dimensions from config file
         self.PillowSide_dx      = PillowSide_dimension['dx']
         self.PillowSide_dy      = PillowSide_dimension['dy']
         self.PillowSide_dz      = PillowSide_dimension['dz']
@@ -44,7 +44,7 @@ class PillowBuilder(gegede.builder.Builder):
         self.Pillow_dy          = self.PillowSide_dy+self.AngleBarTop_dy+self.AngleBarTop_dx
         self.Pillow_dz          = Pillow_dimension['dz']
 
-        # Material definitons
+        # Material definitions
         self.Pillow_Material    = 'Steel'
         self.Vacuum_Material    = 'Vac'
         self.G10_Material       = 'G10'

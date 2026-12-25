@@ -16,9 +16,9 @@ class DetectorBuilder(gegede.builder.Builder):
 
     def configure(self,N_ModuleX,N_ModuleZ,**kwargs):
 
-        # Read dimensions form config file
+        # Read dimensions from config file
 
-        # Material definitons
+        # Material definitions
 
         self.Material   = 'Air'
         self.N_ModuleX  = N_ModuleX

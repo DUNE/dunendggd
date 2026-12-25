@@ -16,7 +16,7 @@ class FlangeBuilder(gegede.builder.Builder):
 
     def configure(self,FlangeTop_dimension,FlangeBtm_dimension,TubeCenter_dimension,TubeSide_dimension,TubeCenterFlange_dimension,TubeSideFlange_dimension,**kwargs):
 
-        # Read dimensions form config file
+        # Read dimensions from config file
         self.FlangeTop_dx           = FlangeTop_dimension['dx']
         self.FlangeTop_dy           = FlangeTop_dimension['dy']
         self.FlangeTop_dz           = FlangeTop_dimension['dz']
@@ -46,7 +46,7 @@ class FlangeBuilder(gegede.builder.Builder):
         self.Flange_dy              = self.FlangeTop_dy+self.FlangeBtm_dy+self.TubeSide_dz+self.TubeSideFlange_dz
         self.Flange_dz              = self.FlangeTop_dz
 
-        # Material definitons
+        # Material definitions
         self.Flange_Material        = 'Steel'
         self.Tube_Material          = 'Steel'
         self.GAr_Material           = 'GAr'

@@ -14,7 +14,7 @@ class NDBucketBuilder(gegede.builder.Builder):
     """ Class to build NDBucket geometry."""
 
     def configure(self,Bucket_dimension,Backplate_dx,Backplate_OffsetX,Backplate_ExtraY,**kwargs):
-        # Read dimensions form config file
+        # Read dimensions from config file
         self.Bucket_dx = Bucket_dimension['dx']
         self.Bucket_dy = Bucket_dimension['dy']
         self.Bucket_dz = Bucket_dimension['dz']
@@ -23,7 +23,7 @@ class NDBucketBuilder(gegede.builder.Builder):
         self.Backplate_OffsetX  = Backplate_OffsetX
         self.Backplate_ExtraY   = Backplate_ExtraY
 
-        # Material definitons
+        # Material definitions
         self.G10_Material           = 'G10'
         self.LArPhase_Material      = 'LAr'
         self.Material               = 'LAr'

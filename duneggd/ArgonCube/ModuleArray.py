@@ -15,7 +15,7 @@ class ModuleArrayBuilder(gegede.builder.Builder):
     def configure(self, N_ModuleX, N_ModuleZ, TopLArHeight, **kwargs):
         self.Material   = 'LAr'
 
-        # Read dimensions form config file
+        # Read dimensions from config file
         self.N_ModuleX  = N_ModuleX
         self.N_ModuleZ  = N_ModuleZ
         self.TopLArHeight = TopLArHeight

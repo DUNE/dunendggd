@@ -16,7 +16,7 @@ class BucketBuilder(gegede.builder.Builder):
 
     def configure(self,G10Side_dimension,G10Bottom_dimension,LArVol1_dimension,LArVol2_dimension,Gap_Flange,LAr_Level_Bucket,Backplate_Offset,Pillow_Offset,InnerDetector_Offset,**kwargs):
 
-        # Read dimensions form config file
+        # Read dimensions from config file
         self.G10Side_dx             = G10Side_dimension['dx']
         self.G10Side_dy             = G10Side_dimension['dy']
         self.G10Side_dz             = G10Side_dimension['dz']
@@ -47,7 +47,7 @@ class BucketBuilder(gegede.builder.Builder):
         self.Pillow_Offset          = Pillow_Offset
         self.InnerDetector_Offset   = InnerDetector_Offset
 
-        # Material definitons
+        # Material definitions
         self.G10_Material           = 'G10'
         self.LArPhase_Material      = 'LAr'
         self.GArPhase_Material      = 'GAr'

@@ -16,7 +16,7 @@ class FeedthroughBuilder(gegede.builder.Builder):
 
     def configure(self,TubeCenter_dimension,TubeSide_dimension,TubeCenterFlange_dimension,TubeSideFlange_dimension,**kwargs):
 
-        # Read dimensions form config file
+        # Read dimensions from config file
         self.TubeCenter_rmin        = TubeCenter_dimension['rmin']
         self.TubeCenter_rmax        = TubeCenter_dimension['rmax']
         self.TubeCenter_dz          = TubeCenter_dimension['dz']
@@ -34,7 +34,7 @@ class FeedthroughBuilder(gegede.builder.Builder):
         self.TubeSideFlange_rmax    = TubeSideFlange_dimension['rmax']
         self.TubeSideFlange_dz      = TubeSideFlange_dimension['dz']
 
-        # Material definitons
+        # Material definitions
         self.Flange_Material    = 'Steel'
         self.Vacuum_Material    = 'GAr' #'Vacuum' CHANGE!!!!!
         self.Tube_Material      = 'Steel'

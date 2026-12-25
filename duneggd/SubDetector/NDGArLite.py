@@ -48,7 +48,7 @@ class NDGArLite(gegede.builder.Builder):
         dy_main = r+self.space  # dimension in height
         dz_main = dz+self.space  # dimension perp to the beam
 
-        print(("Dimension of the MPD in along the beam ", dx_main*2,
+        print(("Dimension of the MPD along the beam ", dx_main*2,
               " dimension in height ", dy_main*2, " and dimension perp to the beam ", dz_main*2))
 
         main_shape = geom.shapes.Box('MPD', dx=dx_main, dy=dy_main, dz=dz_main)

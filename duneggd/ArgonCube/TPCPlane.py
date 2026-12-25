@@ -16,11 +16,11 @@ class TPCPlaneBuilder(gegede.builder.Builder):
 
     def configure(self,Gap_PixelTile,N_UnitsY,**kwargs):
 
-        # Read dimensions form config file
+        # Read dimensions from config file
         self.Gap_PixelTile  = Gap_PixelTile
         self.N_UnitsY       = int(N_UnitsY)
 
-        # Material definitons
+        # Material definitions
         self.Material       = 'LAr'
 
         # Subbuilders
