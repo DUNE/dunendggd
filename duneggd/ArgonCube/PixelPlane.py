@@ -16,7 +16,7 @@ class PixelPlaneBuilder(gegede.builder.Builder):
 
     def configure(self,PCB_dimension,Pixel_dimension,Asic_dimension,N_Pixel,N_Asic,**kwargs):
 
-        # Read dimensions form config file
+        # Read dimensions from config file
         self.PCB_dx             = PCB_dimension['dx']
         self.PCB_dy             = PCB_dimension['dy']
         self.PCB_dz             = PCB_dimension['dz']
@@ -32,7 +32,7 @@ class PixelPlaneBuilder(gegede.builder.Builder):
         self.N_Pixel            = int(N_Pixel)
         self.N_Asic             = int(N_Asic)
 
-        # Material definitons
+        # Material definitions
         self.PCB_Material       = 'FR4'
         self.Pixel_Material     = 'Gold'
         self.Asic_Material      = 'Silicon'

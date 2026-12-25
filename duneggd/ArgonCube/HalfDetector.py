@@ -16,7 +16,7 @@ class HalfDetectorBuilder(gegede.builder.Builder):
 
     def configure(self,Fieldcage_dimension,Bracket_dimension,Cathode_dx,**kwargs):
 
-        # Read dimensions form config file
+        # Read dimensions from config file
         self.Fieldcage_dx   = Fieldcage_dimension['dx']
         self.Fieldcage_dy   = Fieldcage_dimension['dy']
         self.Fieldcage_dz   = Fieldcage_dimension['dz']
@@ -27,7 +27,7 @@ class HalfDetectorBuilder(gegede.builder.Builder):
 
         self.Cathode_dx     = Cathode_dx
 
-        # Material definitons
+        # Material definitions
         self.LAr_Material           = 'LAr'
         self.Bracket_Material       = 'G10'
 

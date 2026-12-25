@@ -16,12 +16,12 @@ class OpticalDetLBuilder(gegede.builder.Builder):
 
     def configure(self,Gap_LightTile,Gap_LightTile_PixelPlane,N_TilesY,**kwargs):
 
-        # Read dimensions form config file
+        # Read dimensions from config file
         self.Gap_LightTile              = Gap_LightTile
         self.Gap_LightTile_PixelPlane   = Gap_LightTile_PixelPlane
         self.N_TilesY                   = int(N_TilesY)
 
-        # Material definitons
+        # Material definitions
         self.Material                   = 'LAr'
 
         # Subbuilders

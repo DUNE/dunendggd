@@ -16,7 +16,7 @@ class TPieceBuilder(gegede.builder.Builder):
 
     def configure(self,TPiece_dimension,TPieceFlange_dimension,TPiece_dz_v,TPiece_dz_h,**kwargs):
 
-        # Read dimensions form config file
+        # Read dimensions from config file
         self.TPiece_rmin        = TPiece_dimension['rmin']
         self.TPiece_rmax        = TPiece_dimension['rmax']
         self.TPiece_dz          = TPiece_dimension['dz']
@@ -28,7 +28,7 @@ class TPieceBuilder(gegede.builder.Builder):
         self.TPiece_dz_v        = TPiece_dz_v
         self.TPiece_dz_h        = TPiece_dz_h
 
-        # Material definitons
+        # Material definitions
         self.TPiece_Material    = 'Steel'
         self.GAr_Material       = 'GAr'
 

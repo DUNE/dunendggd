@@ -16,7 +16,7 @@ class ArCLightBuilder(gegede.builder.Builder):
 
     def configure(self,WLS_dimension,SiPM_dimension,SiPM_Mask,SiPM_PCB,N_SiPM,N_Mask,**kwargs):
 
-        # Read dimensions form config file
+        # Read dimensions from config file
         self.WLS_dx             = WLS_dimension['dx']
         self.WLS_dy             = WLS_dimension['dy']
         self.WLS_dz             = WLS_dimension['dz']
@@ -44,7 +44,7 @@ class ArCLightBuilder(gegede.builder.Builder):
         self.N_SiPM             = int(N_SiPM)
         self.N_Mask             = int(N_Mask)
 
-        # Material definitons
+        # Material definitions
         self.WLS_Material       = 'EJ280WLS'
         self.DCM_Material       = 'PSA'
         self.TPB_Material       = 'TPB'

@@ -16,14 +16,14 @@ class HVFeedThroughBuilder(gegede.builder.Builder):
 
     def configure(self,Insulation_dimension,Core_rmax,**kwargs):
 
-        # Read dimensions form config file
+        # Read dimensions from config file
         self.Insulation_rmin        = Insulation_dimension['rmin']
         self.Insulation_rmax        = Insulation_dimension['rmax']
         self.Insulation_dz          = Insulation_dimension['dz']
 
         self.Core_rmax              = Core_rmax
 
-        # Material definitons
+        # Material definitions
         self.Insulation_Material    = 'PVT'
         self.Core_Material          = 'Copper'
 

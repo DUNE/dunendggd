@@ -70,7 +70,7 @@ class MagnetBuilder(gegede.builder.Builder):
 	self.MagnetInn = [(self.magInDim[0]+self.magGap)*self.nMag, self.magInDim[1], self.magInDim[2]]
 
         print(("MagnetBuilder  full yoke outer dimensions = ",self.MagnetOutt))
-        print(("MagnetBuilder  full coil inner dimesions = ",self.MagnetInn))
+        print(("MagnetBuilder  full coil inner dimensions = ",self.MagnetInn))
         
         ## define the inner dimensions of the magnet system
         magnetIn = geom.shapes.Box('MagnetInner',dx=0.5*self.MagnetInn[0], 

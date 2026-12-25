@@ -16,10 +16,10 @@ class TPCBuilder(gegede.builder.Builder):
 
     def configure(self,Drift_Length,**kwargs):
 
-        # Read dimensions form config file
+        # Read dimensions from config file
         self.Drift_Length       = Drift_Length
 
-        # Material definitons
+        # Material definitions
         self.Material           = 'LAr'
 
         # Subbuilders

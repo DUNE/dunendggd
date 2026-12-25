@@ -16,7 +16,7 @@ class InnerDetectorBuilder(gegede.builder.Builder):
 
     def configure(self,**kwargs):
 
-        # Material definitons
+        # Material definitions
         self.Material           = 'G10'
 
         # Subbuilders
