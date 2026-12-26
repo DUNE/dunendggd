@@ -7,7 +7,7 @@ def define_materials( g ):
     b=g.matter.Composition("boron",
                             isotopes=(("boron11",1.0),) )
     c  = g.matter.Element("carbon",     "C",  6,  "12.0107*g/mole")
-    n  = g.matter.Element("nitrogen",   "N",  7,  "14.0671*g/mole")
+    n  = g.matter.Element("nitrogen",   "N",  7,  "14.0067*g/mole")
     o  = g.matter.Element("oxygen",     "O",  8,  "15.999*g/mole" )
     f  = g.matter.Element("fluorine",   "F",  9,  "18.9984*g/mole")
     na = g.matter.Element("sodium",     "Na", 11, "22.99*g/mole"  )
@@ -142,6 +142,7 @@ def define_materials( g ):
     densXe  = 131.3/22.4*0.001
     fracCO2 = .3
     densArCO2 = fracCO2 * densCO2 + (1-fracCO2) * densAr
+    massCO2 = fracCO2 * densCO2 / densArCO2 # fracCO2 is a volume fraction, a Mixture needs mass fractions
     densXeCO2 = fracCO2 * densCO2 + (1-fracCO2) * densXe
     densXeCO2_19=densXeCO2*1.9
     densArCO2_19=densArCO2*1.9
@@ -171,9 +172,10 @@ def define_materials( g ):
 
     fracCO2_drift = 0.15
     fracAr_drift  = 1 - fracCO2_drift
+    massCO2_drift = fracCO2_drift * densCO2 / (fracCO2_drift * densCO2 + fracAr_drift * densAr) # volume to mass fraction
     dGasDrift = (fracCO2_drift * densCO2 + fracAr_drift * densAr) * 1.01
     dGasDrift = str(dGasDrift)+"*g/cc"
-    driftGas = g.matter.Mixture("driftGas", density = dGasDrift, components = (("CO2",fracCO2_drift),("argon",fracAr_drift)))
+    driftGas = g.matter.Mixture("driftGas", density = dGasDrift, components = (("CO2",massCO2_drift),("argon",1-massCO2_drift)))
 
     # Materials for the targets and st planes following
     H2O      = g.matter.Molecule("Water",       density="1.0*kg/l",   elements=(("oxygen",1),("hydrogen",2)))
@@ -189,13 +191,13 @@ def define_materials( g ):
     CarFiber = g.matter.Molecule("CarbonFiber", density="1.6*g/cc",  elements=(("carbon",1),))
     stGas_Ar = g.matter.Mixture( "stGas_Ar", density = dArCO2,
                             components = (
-                                ("CO2",    fracCO2),
-                                ("argon",  1-fracCO2)
+                                ("CO2",    massCO2),
+                                ("argon",  1-massCO2)
                             ))
     stGas_Ar19 = g.matter.Mixture( "stGas_Ar19", density = dArCO2_19,
                             components = (
-                                ("CO2",    fracCO2),
-                                ("argon",  1-fracCO2)
+                                ("CO2",    massCO2),
+                                ("argon",  1-massCO2)
                             ))
 
     carbonComposite = g.matter.Mixture("carbonComposite", density = "0.65*g/cc",
@@ -204,7 +206,7 @@ def define_materials( g ):
                                            ("hydrogen",0.01)
                                        ))
 
-    Kapton   = g.matter.Molecule("Kapton",   density="1.4*g/cc",   elements=(("carbon",22), ("oxygen",5), ("nitrogen",2)))
+    Kapton   = g.matter.Molecule("Kapton",   density="1.4*g/cc",   elements=(("carbon",22), ("hydrogen",10), ("oxygen",5), ("nitrogen",2)))
 
 
     Tungsten = g.matter.Molecule("Tungsten", density="19.3*g/cc",  elements=(("tungsten",1),))
@@ -235,7 +237,7 @@ def define_materials( g ):
     Polycarbonate = g.matter.Molecule("polycarbonate", density="1.2*g/cc",
                             elements=(
                                 ("carbon",16),
-                                ("hydrogen",6),
+                                ("hydrogen",14),
                                 ("oxygen",3)
                             ))
 
@@ -280,7 +282,7 @@ def define_materials( g ):
 
     # sulphurhexaflouride:
     SF6     = g.matter.Molecule( "SF6",      density="6.17*g/L",
-                            elements=( ("sulfur",4), ("fluorine",6)  ))
+                            elements=( ("sulfur",1), ("fluorine",6)  ))
 
        # use argon density at stp for now. has very little effect.
     rpcGas   = g.matter.Mixture( "rpcGas", density = "1.784*g/L",
@@ -451,9 +453,9 @@ def define_materials( g ):
 
     KLOEECal  = g.matter.Mixture("KLOEEcal",   density="5.3*g/cc",
                             components = (
-                                    ("Lead",   0.42),
-                                    ("Scintillator", 0.48),
-                                    ("epoxy_resin",0.10)
+                                    ("Lead",   0.885),
+                                    ("Scintillator", 0.094),
+                                    ("epoxy_resin",0.021)
                             ))
 
     # Materials for Gas TPC construction
